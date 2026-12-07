@@ -1,0 +1,72 @@
+format_version = 11
+id = "kg.english"
+version = "1.0.0"
+name = "English Translation"
+author = "KowloonsGateRecomp (translation: Hilltop Works)"
+description = "Plays Kowloon's Gate in English using Hilltop Works' fan translation (v1.1), applied to your own discs at launch."
+resolver = "declarative"
+prepare = "kg.english.prepare"
+save_compatibility = "isolated"
+
+[[target]]
+game_id = "SLPS-00669"
+
+[[feature]]
+id = "english"
+name = "English translation"
+description = "Hilltop Works' English translation v1.1 (text, menus, item names). Needs the folder holding the four KowloonsGateEnDisc1..4.xdelta files from KowloonsGateEnglishPatch_V1.1.zip; the first launch builds the translated discs from your four discs (about half a minute) and keeps only what differs (about 155 MB in your user folder). Nothing on your discs is changed. Off by default; applies from the next start."
+group = "Localization"
+default_enabled = false
+
+[[resource]]
+feature = "english"
+id = "patch"
+label = "Translation patch folder"
+description = "Folder with KowloonsGateEnDisc1.xdelta .. KowloonsGateEnDisc4.xdelta (unzipped KowloonsGateEnglishPatch_V1.1)."
+format = "directory"
+input_only = true
+required = true
+
+[[resource]]
+feature = "english"
+id = "disc1"
+label = "Disc 1 translation data"
+format = "file"
+hidden = true
+required = true
+size = 31037488
+sha256 = "8e561724abe4692d134fb9abcaa28257e4336de62ae8123faf099e1bf639b0f5"
+
+[[resource]]
+feature = "english"
+id = "disc2"
+label = "Disc 2 translation data"
+format = "file"
+hidden = true
+required = true
+size = 28921216
+sha256 = "6fcf6ae6632614acf65abf6d9b5f228d3cb5afcce60d6a4b3d728e40242f13d6"
+
+[[resource]]
+feature = "english"
+id = "disc3"
+label = "Disc 3 translation data"
+format = "file"
+hidden = true
+required = true
+size = 33270880
+sha256 = "eedf38752cde9da69526db461131dcd45b3ab76fd8a4c89ebd1b9482696692e6"
+
+[[resource]]
+feature = "english"
+id = "disc4"
+label = "Disc 4 translation data"
+format = "file"
+hidden = true
+required = true
+size = 62200720
+sha256 = "63208a848ace892456bebd92a30b18b9bd920f702c0b4ad112a0ce7be9db2fe7"
+
+[[plugin]]
+feature = "english"
+id = "kg.english"

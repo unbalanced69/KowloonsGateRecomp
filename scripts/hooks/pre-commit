@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Refuse to commit game data. Installed by scripts/install-hooks.ps1
+# (git config core.hooksPath scripts/hooks).
+#
+# Blocks, for every staged added/copied/modified/renamed file:
+#   - paths under generated/, disc/, build*/, work/, prepared_disc/, bios/
+#   - disc / executable / dump extensions
+#   - blobs larger than MAX_BYTES (default 2 MiB; env PRECOMMIT_MAX_BYTES)
+#   - blobs that start with a PS-X EXE header or a raw CD sector sync pattern
+# Submodule pointers (mode 160000) are allowed.
+
+MAX_BYTES=${PRECOMMIT_MAX_BYTES:-2097152}
+fail=0
+
+complain() {
+    echo "pre-commit: refusing '$1': $2" >&2
+    fail=1
+}
+
+# NUL-separated so paths with spaces survive.
+git diff --cached --name-only -z --diff-filter=ACMR | while IFS= read -r -d '' path; do
+    mode=$(git ls-files -s -- "$path" | awk '{print $1}')
+    [ "$mode" = "160000" ] && continue
+
+    lower=$(printf '%s' "$path" | tr 'A-Z' 'a-z')
+    case "$lower" in
+        generated/*|disc/*|build/*|build-*/*|work/*|prepared_disc/*|bios/*|isos/*|saves/*)
+            complain "$path" "path is reserved for local game data / build output"; continue ;;
+    esac
+    case "$lower" in
+        *.bin|*.cue|*.iso|*.img|*.sub|*.ccd|*.mdf|*.mds|*.chd|*.ecm|*.pbp|\
+        *.mcd|*.mcr|*.mc|*.gme|*.vmp|*.psv|*.srm|*.sav|*.state|\
+        *.exe|*.ovl|*.xa|*.str|*.vag|*.vab|*.tim|*.raw|*.dmp|*.ppm|*.wav|\
+        *.jfs|*.jfd|*.da|*.vb|*.vh|*.seq|*.pak|*.tbl|*.tix|*.tmx|*.dsc|*.11|\
+        s[cl][uep][smd]_[0-9][0-9][0-9].[0-9][0-9])
+            complain "$path" "file type looks like disc data, a PSX executable, a save or a dump"; continue ;;
+    esac
+
+    size=$(git cat-file -s ":$path" 2>/dev/null || echo 0)
+    if [ "$size" -gt "$MAX_BYTES" ]; then
+        complain "$path" "staged blob is $size bytes (limit $MAX_BYTES)"; continue
+    fi
+
+    head=$(git cat-file blob ":$path" 2>/dev/null | head -c 12 | od -An -tx1 | tr -d ' \n')
+    case "$head" in
+        50532d5820455845*) complain "$path" "content is a PS-X EXE" ;;
+        00ffffffffffffffffffff00*) complain "$path" "content is a raw CD sector image" ;;
+    esac
+done > /dev/null 2> "${TMPDIR:-/tmp}/precommit.$$" || true
+
+if [ -s "${TMPDIR:-/tmp}/precommit.$$" ]; then
+    cat "${TMPDIR:-/tmp}/precommit.$$" >&2
+    rm -f "${TMPDIR:-/tmp}/precommit.$$"
+    echo "pre-commit: game data must never be committed. Unstage it (git restore --staged <path>)." >&2
+    exit 1
+fi
+rm -f "${TMPDIR:-/tmp}/precommit.$$"
+exit 0

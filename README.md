@@ -1,0 +1,229 @@
+# Kowloon's Gate — Recompiled
+
+A native PC build of *Kowloon's Gate - Kowloon Fuusuiden* (九龍風水傳;
+PlayStation, Japan, 1997, 4 discs, SLPS-00669 to SLPS-00672). The game's MIPS
+executable is statically recompiled to C by
+[psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp) and linked
+against a runtime that stands in for the console hardware. It is an ordinary
+Windows program, not an emulator.
+
+**This repository contains no game data.** No disc images, no extracted
+executables, no BIOS, no recompiled code. You build everything from your own
+copy of the game.
+
+## Status
+
+| Area | State |
+| --- | --- |
+| Boot, logos, opening movie (STR/MDEC) | works |
+| Title screen, memory card check, new game | works |
+| Intro movie, briefing scene, dialogue, first-person exploration | works in scripted tests |
+| Sound (movie audio, in-game ambience) | plays |
+| Memory card saves | the card check reads a blank card correctly; saving not yet tested |
+| Discs 2 to 4 | the build plays all four (same executable); reaching a disc change not yet tested |
+| Long unattended soak | see `work` notes; 100,000-frame attract run |
+| English translation (optional mod, your own patch files) | works: menus, subtitles, dialogue, exploration; disc swaps tested |
+| Wide / ultrawide screens | 4:3 picture (pre-rendered art); optional Ambient Side Fill for the bars |
+| Fullscreen | Alt+Enter / Ctrl+F |
+| Platforms | Windows 10/11 x64 only so far |
+
+All four discs carry the same executable (`SLPS_006.69` to `SLPS_006.72` are
+byte-identical), so one build plays the whole set. The game streams areas,
+movies and sound from the disc image at run time.
+
+## Requirements (Windows 10/11 x64)
+
+- Your own dump of *Kowloon's Gate - Kowloon Fuusuiden (Japan, Asia)
+  (Shokai Genteiban)*, all four discs as `.cue` + `.bin`. SHA-1 of each disc's
+  data track:
+  - Disc 1 (Byakko): `46cff0a395c33b4193edd707ab28f3caeae454a5`
+  - Disc 2 (Genbu): `d7ffee5587786983ad8bbff623c9244c42d1f65f`
+  - Disc 3 (Suzaku): `9888043e5523e575ce117dff0de7343210b4023c`
+  - Disc 4 (Seiryuu): `418bc91bd4efb1ed0d7f45caeaa15f7f7854a431`
+- Git for Windows: `winget install Git.Git`
+- The RetroPorting toolchain (clang, CMake, Ninja, Python, SDL3): download
+  `cmake-clang-v1-windows-x64.zip` from
+  [RetroPorting-Toolchains releases](https://github.com/RetroPortingToolKit/RetroPorting-Toolchains/releases)
+  and unzip it to `%USERPROFILE%\retcomm-toolchain` (or set
+  `PSXRECOMP_TOOLCHAIN_DIR`).
+- Several GB of free disk and 8 GB+ RAM.
+
+No BIOS dump is needed: the build uses the bundled open-source OpenBIOS.
+
+## Build
+
+```powershell
+git clone --recurse-submodules <this repository>
+cd KowloonsGateRecomp
+powershell -ExecutionPolicy Bypass -File scripts\install-hooks.ps1
+powershell -ExecutionPolicy Bypass -File scripts\setup.ps1 "D:\Games\...(Disc 1) (Byakko) (Shokai Genteiban).cue" "...(Disc 2)...cue" "...(Disc 3)...cue" "...(Disc 4)...cue"
+```
+
+`setup.ps1` builds the recompiler, checks your discs against the known
+release, extracts the executable into `disc\` and checks its SHA-1,
+recompiles it into `generated\`, builds the game into `build-release\`, and
+records where your discs are so the game can stream from them and switch
+discs. Discs 2 to 4 are optional at setup time; pass the discs in order. All
+of those folders are gitignored.
+
+| Variable | Effect |
+| --- | --- |
+| `JOBS` | build parallelism. Default: one job per 4 GB of RAM. Too many jobs runs out of memory, and the compiler then dies without a message. |
+| `KG_SKIP_VERIFY=1` | skip the SHA-1 checks (other revisions; untested) |
+| `PSXRECOMP_FRAMEWORK` | build against another psxrecomp checkout |
+| `PSXRECOMP_TOOLCHAIN_DIR` | toolchain location |
+| `BUILD_DIR` | build folder (default `build-release`) |
+
+## Play
+
+```powershell
+.\KowloonsGate.ps1
+```
+
+The launcher window opens first (settings, controls, BIOS/disc check). Press
+Play. Pass `--no-launcher` to go straight into the game.
+
+| Variable | Effect |
+| --- | --- |
+| `KG_DISC` | disc image to start from (default: Disc 1 as `setup.ps1` recorded it) |
+| `KG_MEMCARD_DIR` | memory card folder (default `%APPDATA%\kowloons-gate-recomp`) |
+
+This is the Japanese release: Circle confirms, Start leaves the title screen.
+
+## Controls
+
+Keyboard (rebind in the launcher's Controls page or `build-release\keybinds.ini`):
+
+| PlayStation | Key |
+| --- | --- |
+| D-pad | Arrow keys |
+| Cross / Circle / Square / Triangle | X / S / Z / A |
+| L1 / R1 / L2 / R2 | Q / W / E / R |
+| Start / Select | Enter / Right Shift |
+
+Gamepads are picked up through SDL's game-controller database (Xbox,
+DualShock/DualSense, Switch Pro and others) and map by position.
+
+## Saves
+
+Memory cards are standard 128 KB raw images (`.mcd`), readable by emulators,
+stored in `%APPDATA%\kowloons-gate-recomp` unless `KG_MEMCARD_DIR` says
+otherwise. They are created on first use.
+
+## Options
+
+Runtime command-line options (pass through `KowloonsGate.ps1`):
+
+| Option | Effect |
+| --- | --- |
+| `--no-launcher` | skip the launcher |
+| `--disc <cue>` | disc image |
+| `--memcard-dir <dir>` | memory card folder |
+| `--renderer software\|opengl\|vulkan` | renderer |
+| `--capture-out <dir> --capture-every N --exit-at-frame N` | unattended run in a hidden window: write frames as PNG and exit |
+| `--capture-wav <file>` | record the audio output |
+| `--input-script <file>` | scripted input: lines of `<frame> BUTTON+BUTTON`, `-` releases |
+
+`scripts\playthrough.ps1 -Out work\run1 -Frames 6000 [-InputScript <file>] [-Wav] [-DebugServer]`
+wraps the capture options for debugging runs. `-DebugServer` opens the
+runtime's TCP debug server on port 4395.
+
+Volume, internal resolution, filtering and similar settings live in the
+launcher and persist in `settings.toml` beside the executable.
+
+## Widescreen and ultrawide screens
+
+Kowloon's Gate can't be shown wider than 4:3. The town, the people in it, the
+movies and the menus are pre-rendered 320×240 pictures that the game decodes
+from the disc; it draws no 3D scenery of its own. So there is nothing beyond
+the picture's edges to reveal, and the framework's widescreen mode has nothing
+to widen.
+
+On a wide or ultrawide screen, turn on **Ambient Side Fill** (group Visual) in
+the launcher's mod settings. Instead of black bars, the sides show a soft,
+darkened glow of the current picture, and the picture itself stays exact. Its
+**Brightness** option is Dim, Medium or Bright. It needs the OpenGL renderer,
+which is the default.
+
+## English translation (optional mod)
+
+The build can play the game in English using the fan translation released by
+Hilltop Works and its translation team (*Kowloon's Gate English Patch*, v1.1;
+see [Translation credits](#translation-credits)). The translation is not
+included here. You supply the patch, and nothing on your discs is changed.
+
+1. Get the patch zip from the translators' release post,
+   [Kowloon's Gate on Hilltop Works' Patreon](https://www.patreon.com/hilltopworks/posts/kowloons-gate-160555525),
+   and extract it anywhere. The folder
+   must contain `KowloonsGateEnDisc1.xdelta` to `KowloonsGateEnDisc4.xdelta`.
+   You don't need DeltaPatcher or patched images.
+2. In the launcher's mod settings, turn on **English Translation** (group
+   Localization) and pick that folder for **patch**.
+3. Press Play. The first launch prepares the translation in about half a
+   minute. It writes about 155 MB to
+   `%LOCALAPPDATA%\psxrecomp\imports\kowloons-gate-english`, and later
+   launches reuse it.
+
+At launch the mod derives each disc's translated layout from your own disc and
+the `.xdelta`. It checks the result against the hashes in
+`mods\preloaded\packages\kg.english`, then serves those sectors to the game in
+place of the original ones. The patched executable runs from RAM, so you don't
+need a rebuild.
+
+The patch's readme says it doesn't work on the Shokai Genteiban release.
+Applied this way, it works on that release too: all four `.xdelta` files apply
+exactly to the discs listed under Requirements.
+
+Save states made with the translation are kept apart from Japanese ones.
+Memory card saves are shared between the two, but mixing them has not been
+tested.
+
+### Translation credits
+
+The English translation is entirely the work of its fan translation team,
+released through
+[Hilltop Works](https://www.patreon.com/hilltopworks/posts/kowloons-gate-160555525).
+This port only applies their patch. Thank you to everyone who brought
+Kowloon's Gate to English-speaking players:
+
+| Contributor | Role |
+| --- | --- |
+| _dk | Chinese audio transcription, consultation, Japanese and Chinese translation, playtesting |
+| Cargodin | English script adaptation, graphics editing, font editing, Japanese translation, localization direction, project planning |
+| Esperknight | Romhacking |
+| GriffithVIII | Romhacking, playtesting |
+| Hilltop | Romhacking, playtesting, trailer |
+| Itsumo | Subtitle timing assistance |
+| FightMagicItemRun | Playtesting, graphic consultation, unofficial Access Card design |
+| Minkintn | Vietnamese audio transcription, Vietnamese translation |
+| Neutronoid | Vietnamese audio transcription, Vietnamese translation |
+| Nurvuss | "Bowler Hat Man" dialogue adaptation |
+| Sjahu | Linguistics consultation, maps, playtesting |
+
+The team also thanks Gomi_Nasai, Gwendolyn, Mara, PSXCraver, Natividad, Supper
+and Yann for their help with playtesting, proofreading, subtitling advice and
+resources. Credits are as listed in the patch's *Kowloon's Gate Introductory
+Guide*, which also has a gameplay guide, maps, a story encyclopedia and the
+team's translation notes. To support their work, see
+[Hilltop's Patreon](https://patreon.com/hilltopworks) or
+[Ko-fi](https://ko-fi.com/hilltop).
+
+## Contributing
+
+- Never commit game data. The pre-commit hook (`scripts\install-hooks.ps1`)
+  refuses disc images, executables, saves, dumps, game archives (`.PAK`,
+  `.TBL`, `.TIX`, `.TMX`, ...), anything under `generated\`/`disc\`/`build*\`/
+  `work\`, and any file over 2 MB.
+- Never edit `generated\`. Fix the seed list (`seeds\ghidra_funcs.txt`),
+  `game.toml`, or the framework, then regenerate.
+- Framework fixes go to the psxrecomp submodule on branch
+  `feature/kowloons-gate-support`; commit and push them there first, then
+  commit the new submodule pointer here.
+
+## Legal
+
+Not affiliated with or endorsed by Sony Music Entertainment (Japan), Zeque or
+Sony Interactive Entertainment. You must supply your own legally obtained copy
+of the game. psxrecomp is licensed under PolyForm Noncommercial 1.0.0 (see
+`psxrecomp\LICENSE` and `psxrecomp\PERMISSIONS.md`); this project is
+noncommercial.

@@ -1,0 +1,62 @@
+# Autofilled by tools/new_project_layout/probe_disc.py from your legal dump.
+# Review before shipping. Runtime quirks / overlay seeds still need hand work.
+
+[game]
+name = "Kowloon's Gate"
+id = "SLPS-00669"
+players = 1
+exe = "disc/SLPS_006.69"
+# Four-disc set. These are local cue sheets that scripts/setup.ps1 writes from
+# YOUR images (their FILE lines point at your .bin tracks); disc/ is gitignored.
+discs = [
+    "disc/Kowloon's Gate - Kowloon Fuusuiden (Japan, Asia) (Disc 1).cue",
+    "disc/Kowloon's Gate - Kowloon Fuusuiden (Japan, Asia) (Disc 2).cue",
+    "disc/Kowloon's Gate - Kowloon Fuusuiden (Japan, Asia) (Disc 3).cue",
+    "disc/Kowloon's Gate - Kowloon Fuusuiden (Japan, Asia) (Disc 4).cue",
+]
+disc_serials = ["SLPS-00669", "SLPS-00670", "SLPS-00671", "SLPS-00672"]
+load_address = "0x80010000"
+entry_pc = "0x80016B64"
+text_size = "0x0009A000"
+stack_base = "0x801FFFF0"
+
+# Digests are for data Track 01 (first BINARY FILE / TRACK 01).
+[prepare_disc]
+out_dir = "disc"
+bin_name = "Kowloon's Gate - Kowloon Fuusuiden (Japan, Asia) (Disc 1) (Byakko) (Shokai Genteiban).bin"
+cue_name = "Kowloon's Gate - Kowloon Fuusuiden (Japan, Asia) (Disc 1).cue"
+boot_exe = "SLPS_006.69"
+known_sizes = [734129760]
+known_md5 = [
+  "845a229c46219040195ea8d50f2afcad",
+]
+known_sha1 = [
+  "46cff0a395c33b4193edd707ab28f3caeae454a5",
+]
+known_crc32 = [
+  "e7e00bcd",
+]
+
+[recompiler]
+seeds = "seeds/ghidra_funcs.txt"
+out_dir = "generated"
+strict = true
+
+[runtime]
+window_title = "Kowloon's Gate"
+memcard_dir = "saves"
+overlay_cache = true
+
+[video]
+renderer = "opengl"
+aspect_ratio = "4:3"
+
+[controller]
+default_mode = "digital"
+
+# Online mount gate: digests + track count + optional TOC fingerprint
+# (see docs/NETPLAY.md).
+[netplay]
+require_cue = true
+required_tracks = 1
+required_disc_fp = "f4a7659e94df8ffca40e6e872b950b86a1e9f1bda558516cc98e66402421b265"
