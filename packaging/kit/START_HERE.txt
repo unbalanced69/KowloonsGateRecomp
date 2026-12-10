@@ -1,0 +1,55 @@
+Kowloon's Gate Recompiled @VERSION@ - build kit for Windows 10/11 x64
+
+This kit contains NO game code and NO game data. It builds a native PC
+version of Kowloon's Gate from YOUR OWN copy of the discs.
+
+You need
+  - Your Kowloon's Gate - Kowloon Fuusuiden (Japan, Asia) Shokai Genteiban
+    disc images (SLPS-00669 to SLPS-00672), all four, each as .cue + .bin.
+  - About 3 GB of free disk space, 16 GB of RAM and, the first time, an
+    internet connection (the build tools, about 200 MB, are downloaded
+    once).
+
+Build (once)
+  1. Unzip this folder somewhere with a short path, for example
+     C:\Games\KowloonsGate (no OneDrive or Program Files folders).
+  2. Double-click "Build Kowloon's Gate.bat".
+  3. When asked, select all four .cue files at once (hold Ctrl and click
+     each; the order does not matter). The discs are checked, the game code
+     is recompiled from Disc 1 and built. This takes a few minutes.
+
+Play
+  Double-click the "Kowloon's Gate" shortcut (in this folder, and on your
+  desktop if you said yes). It starts
+  KowloonsGate\KowloonsGate_Recompiled.exe. The KowloonsGate folder holds
+  everything the game needs and your settings. It contains code compiled
+  from your discs: keep it for yourself. The game reads its data, movies
+  and audio from your disc images, so keep them where they are.
+  The launcher opens first: set up controls and display options there.
+
+English translation (optional)
+  The game is in Japanese. The fan translation by Hilltop Works and its
+  team is not included: download the Kowloon's Gate English Patch from
+  https://www.patreon.com/hilltopworks/posts/kowloons-gate-160555525
+  and unzip it anywhere. In the launcher's Mods page turn on
+  "English Translation" and pick the folder holding
+  KowloonsGateEnDisc1.xdelta to KowloonsGateEnDisc4.xdelta. The first
+  start prepares it (about half a minute); your discs are not changed.
+
+Wide screens
+  Mods page, "Ambient Side Fill": fills the black side bars with a soft,
+  blurred copy of the picture. The game itself stays 4:3 (its town and
+  people are pre-rendered pictures).
+
+Saves
+  Memory cards are standard 128 KB .mcd files (emulators can read them) in
+  %APPDATA%\kowloons-gate-recomp. Use the shortcut: it tells the game to
+  keep them there.
+
+Updating
+  Unzip a newer kit into a new folder and run "Build Kowloon's Gate.bat"
+  again. Memory cards stay in %APPDATA%. To keep your settings too, first
+  copy the old kit's KowloonsGate folder into the new kit folder; the
+  build keeps your settings and replaces only the game files.
+
+More: README.md, or https://github.com/unbalanced69/KowloonsGateRecomp

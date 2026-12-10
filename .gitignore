@@ -101,7 +101,8 @@ starvation_dump.jsonl
 # Kowloon's Gate recomp: no disc-derived or machine-specific data, ever.
 /disc_probe*.json
 /catalog_identity.json
-/.github/
+/.github/*
+!/.github/workflows/
 *.ecm
 *.pbp
 /S[CL][UEP][SMD]_*
@@ -134,3 +135,14 @@ overlay_captures*.json
 *.TIM
 *.dsc
 *.DSC
+
+# Release kit (scripts/install.ps1, scripts/make_play_folder.ps1)
+# Play folder: code compiled from your disc, never committed or shared.
+/KowloonsGate/
+# Toolchain downloaded by scripts/install.ps1
+/toolchain/
+/toolchain-unpack/
+/toolchain-download.zip
+/*.lnk
+# Kit zips built by scripts/package_kit.py
+/dist/

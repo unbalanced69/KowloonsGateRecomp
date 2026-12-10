@@ -4,7 +4,9 @@
 #   powershell -ExecutionPolicy Bypass -File scripts\setup.ps1 "C:\path\...(Disc 1) (Byakko)....cue" ["...(Disc 2)...cue" "...(Disc 3)...cue" "...(Disc 4)...cue"]
 #
 # Disc 1 is required. Discs 2-4 are optional here; when given they are verified
-# too and recorded so the game can switch to them. Pass them in order 1, 2, 3, 4.
+# too and recorded so the game can switch to them. The order does not matter:
+# each disc is recognised by its data track's SHA-1 (with KG_SKIP_VERIFY=1 the
+# order given is used, Disc 1 first).
 #
 # Environment:
 #   PSXRECOMP_TOOLCHAIN_DIR  RetroPorting cmake-clang toolchain (default %USERPROFILE%\retcomm-toolchain)
@@ -57,7 +59,12 @@ $env:RETCOMM_PYTHON = "$tc\python\python.exe"
 $env:PYTHONHOME = $null; $env:PYTHONPATH = $null; $env:PYTHONNOUSERSITE = "1"
 $env:ZLIB_ROOT = "$tc\deps"; $env:SDL3_DIR = "$tc\deps\lib\cmake\SDL3"
 $Python = "$tc\python\python.exe"
-foreach ($c in "git", "bash") { if (-not (Get-Command $c -ErrorAction SilentlyContinue)) { Fail "$c not found (install Git for Windows)" } }
+# bash runs the framework's build scripts: Git for Windows' bash if installed,
+# else the toolchain's busybox one (release kits need no Git install).
+if (-not (Get-Command bash -ErrorAction SilentlyContinue) -and (Test-Path "$tc\busybox\bin\bash.exe")) {
+    $env:Path = "$env:Path;$tc\busybox\bin"
+}
+if (-not (Get-Command bash -ErrorAction SilentlyContinue)) { Fail "bash not found (install Git for Windows)" }
 
 $jobs = $env:JOBS
 if (-not $jobs) {
@@ -76,6 +83,7 @@ if ($env:PSXRECOMP_FRAMEWORK) {
 } else {
     $Fw = Join-Path $Root "psxrecomp"
     if (-not (Test-Path "$Fw\runtime\runtime.cmake") -or -not (Test-Path "$Root\recomp-ui\src")) {
+        if (-not (Get-Command git -ErrorAction SilentlyContinue)) { Fail "git not found (install Git for Windows) and psxrecomp/ or recomp-ui/ is missing" }
         Write-Host "  fetching submodules"
         Run git @("-C", $Root, "submodule", "update", "--init", "--recursive")
     }
@@ -83,23 +91,43 @@ if ($env:PSXRECOMP_FRAMEWORK) {
 Run bash @("$Fw/tools/ci/build_emitters.sh".Replace("\", "/"), "--jobs", "$jobs")
 
 # --- discs ----------------------------------------------------------------
-$DiscDir = Join-Path $Root "disc"
-$Cues = @()
+# Recognise each image by its data track, so the cues may come in any order.
+if ($Cue.Count -gt 4) { Fail "at most four discs (got $($Cue.Count))" }
+$Slots = @($null, $null, $null, $null)
 for ($i = 0; $i -lt $Cue.Count; $i++) {
-    $n = $i + 1
-    Step "Disc $n"
     if (-not (Test-Path -LiteralPath $Cue[$i])) { Fail "cue not found: $($Cue[$i])" }
     $abs = (Resolve-Path -LiteralPath $Cue[$i]).Path
     $trackLine = Select-String -LiteralPath $abs -Pattern 'FILE\s+"(.+)"' | Select-Object -First 1
     if (-not $trackLine) { Fail "no FILE line in $abs" }
     $bin = Join-Path (Split-Path -Parent $abs) $trackLine.Matches[0].Groups[1].Value
     if (-not (Test-Path -LiteralPath $bin)) { Fail "data track missing: $bin" }
-    if (-not $skip) {
-        Write-Host "  hashing data track (SHA-1)..."
-        $h = (Get-FileHash -LiteralPath $bin -Algorithm SHA1).Hash.ToLower()
-        if ($h -ne $KnownTrackSha1[$i]) { Fail "disc $n data track SHA-1 $h is not the known Shokai Genteiban release ($($KnownTrackSha1[$i])). Pass Disc 1 first. Set KG_SKIP_VERIFY=1 to try anyway." }
-        Write-Host "  data track OK"
-    }
+    if ($skip) { $Slots[$i] = $abs; continue }
+    Step "Identify $(Split-Path -Leaf $abs)"
+    Write-Host "  hashing data track (SHA-1)..."
+    $h = (Get-FileHash -LiteralPath $bin -Algorithm SHA1).Hash.ToLower()
+    $slot = [array]::IndexOf($KnownTrackSha1, $h)
+    if ($slot -lt 0) { Fail "$abs is not a disc of the known Shokai Genteiban release (data track SHA-1 $h). Set KG_SKIP_VERIFY=1 to try anyway." }
+    if ($Slots[$slot]) { Fail "Disc $($slot + 1) was given twice: $($Slots[$slot]) and $abs" }
+    $Slots[$slot] = $abs
+    Write-Host "  Disc $($slot + 1) OK"
+}
+if (-not $Slots[0]) { Fail "Disc 1 (Byakko) is required" }
+# Discs after a missing one cannot be recorded in order: keep the run from Disc 1.
+$Ordered = @()
+foreach ($s in $Slots) { if (-not $s) { break }; $Ordered += $s }
+if ($Ordered.Count -lt @($Slots | Where-Object { $_ }).Count) {
+    Fail "discs must form a run from Disc 1 (got discs $((0..3 | Where-Object { $Slots[$_] } | ForEach-Object { $_ + 1 }) -join ', '))"
+}
+if ($Ordered.Count -lt 4) {
+    Write-Warning "only $($Ordered.Count) of 4 discs given: the game stops at the first disc change it cannot make, and the English translation mod needs all four."
+}
+
+$DiscDir = Join-Path $Root "disc"
+$Cues = @()
+for ($i = 0; $i -lt $Ordered.Count; $i++) {
+    $n = $i + 1
+    $abs = $Ordered[$i]
+    Step "Disc $n"
     # Disc 1's executable is the one recompiled (disc/); later discs only verify.
     $out = if ($n -eq 1) { $DiscDir } else { Join-Path $DiscDir "disc$n" }
     $lines = & $Python -I (Join-Path $PSScriptRoot "extract_disc.py") $abs --out $out

@@ -31,6 +31,42 @@ All four discs carry the same executable (`SLPS_006.69` to `SLPS_006.72` are
 byte-identical), so one build plays the whole set. The game streams areas,
 movies and sound from the disc image at run time.
 
+## Quick start: release kit (Windows 10/11 x64)
+
+The [Releases](https://github.com/unbalanced69/KowloonsGateRecomp/releases)
+page has a build kit, `KowloonsGate-<version>-windows-kit.zip`. Like this
+repository it holds no game code (and no part of the English translation); it
+builds the game from your discs without Git or any manual setup.
+
+1. Unzip it to a short path, for example `C:\Games\KowloonsGate`.
+2. Run **Build Kowloon's Gate.bat** and select all four `.cue` files at once
+   (hold Ctrl; any order, see the disc requirements below). The first run
+   downloads the RetroPorting toolchain (about 200 MB, checked by SHA-256)
+   into the kit's `toolchain\` folder, then runs `scripts\setup.ps1`.
+3. Start the game with the **Kowloon's Gate** shortcut the build made (in the
+   kit folder, and on the desktop if you said yes).
+
+The build copies just what the game needs into the kit's `KowloonsGate\`
+folder (`scripts\make_play_folder.ps1`); your settings live there, and the
+shortcut keeps memory cards in `%APPDATA%\kowloons-gate-recomp\`. Running the
+build again replaces the game files and keeps your settings. The folder holds
+code compiled from your discs: it is for your own use, do not share it. For
+English, see [English translation](#english-translation-optional-mod).
+
+### Publishing a release (maintainers)
+
+1. Bump `VERSION` and commit.
+2. Tag `v<VERSION>` and push the tag. `.github/workflows/release.yml` checks
+   out the repo with its submodules, runs `scripts/package_kit.py` (which
+   refuses to package anything that looks like game data, or the translation's
+   `.xdelta` files) and publishes the kit zip as a GitHub Release. Running the
+   workflow by hand from the Actions tab builds the zip as a workflow artifact
+   without releasing.
+
+`python scripts/package_kit.py` builds the same zip locally into `dist\`.
+
+The rest of this file is for building from a git checkout.
+
 ## Requirements (Windows 10/11 x64)
 
 - Your own dump of *Kowloon's Gate - Kowloon Fuusuiden (Japan, Asia)
@@ -63,7 +99,7 @@ powershell -ExecutionPolicy Bypass -File scripts\setup.ps1 "D:\Games\...(Disc 1)
 release, extracts the executable into `disc\` and checks its SHA-1,
 recompiles it into `generated\`, builds the game into `build-release\`, and
 records where your discs are so the game can stream from them and switch
-discs. Discs 2 to 4 are optional at setup time; pass the discs in order. All
+discs. Discs 2 to 4 are optional at setup time; any order works (each disc is recognised by its data track). All
 of those folders are gitignored.
 
 | Variable | Effect |
