@@ -97,6 +97,7 @@ starvation_dump.jsonl
 !/disc_probe.*.json
 !/disc_set.json
 !/.recomp.json
+!/recomplauncher.json
 
 # Kowloon's Gate recomp: no disc-derived or machine-specific data, ever.
 /disc_probe*.json
@@ -143,6 +144,7 @@ overlay_captures*.json
 /toolchain/
 /toolchain-unpack/
 /toolchain-download.zip
+/build-kit.txt
 /*.lnk
 # Kit zips built by scripts/package_kit.py
 /dist/
