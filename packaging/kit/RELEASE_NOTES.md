@@ -10,4 +10,8 @@
 
 Git and other installs are not needed. Updating: see `START_HERE.txt` to keep your settings.
 
+**New in 0.1.2**
+
+- The build works in folders with accented or non-English letters (for example `C:\Users\José`).
+
 **New in 0.1.1:** RecompLauncher support. The zip is now named `-Windows-x64-kit`, and building a new kit over an old one, or after moving the folder, starts clean.
