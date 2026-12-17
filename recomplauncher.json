@@ -1,0 +1,120 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Kowloon's Gate Recompiled",
+  "repo": "unbalanced69/KowloonsGateRecomp",
+  "inputs": [
+    {
+      "id": "disc1",
+      "role": "disc",
+      "label": "Disc 1 (Byakko), SLPS-00669: the .cue file, with its .bin beside it",
+      "help": "Kowloon's Gate - Kowloon Fuusuiden (Japan, Asia) (Shokai Genteiban). The game reads all four discs while you play, so keep them where they are.",
+      "formats": [{ "type": "file", "extensions": ["cue"] }],
+      "check": { "ids": ["SLPS-00669"] }
+    },
+    {
+      "id": "disc2",
+      "role": "disc",
+      "label": "Disc 2 (Genbu), SLPS-00670: the .cue file",
+      "formats": [{ "type": "file", "extensions": ["cue"] }],
+      "check": { "ids": ["SLPS-00670"] }
+    },
+    {
+      "id": "disc3",
+      "role": "disc",
+      "label": "Disc 3 (Suzaku), SLPS-00671: the .cue file",
+      "formats": [{ "type": "file", "extensions": ["cue"] }],
+      "check": { "ids": ["SLPS-00671"] }
+    },
+    {
+      "id": "disc4",
+      "role": "disc",
+      "label": "Disc 4 (Seiryuu), SLPS-00672: the .cue file",
+      "formats": [{ "type": "file", "extensions": ["cue"] }],
+      "check": { "ids": ["SLPS-00672"] }
+    }
+  ],
+  "prepare": {
+    "program": ["Build Kowloon's Gate.bat"],
+    "args": [
+      "-Prepare",
+      "-Disc1", "{input:disc1}",
+      "-Disc2", "{input:disc2}",
+      "-Disc3", "{input:disc3}",
+      "-Disc4", "{input:disc4}"
+    ],
+    "label": "Building Kowloon's Gate from your discs (first time: downloads the build tools, about 200 MB, then builds for several minutes, longer on older PCs)",
+    "done": [
+      "{install}/KowloonsGate/KowloonsGate_Recompiled.exe",
+      "{install}/KowloonsGate/build-stamp.txt"
+    ]
+  },
+  "start": {
+    "program": ["KowloonsGate/KowloonsGate_Recompiled.exe"],
+    "args": ["--no-launcher", "--disc", "{input:disc1}", "--memcard-dir", "{data}/saves"],
+    "env": {
+      "KG_DISC2": "{input:disc2}",
+      "KG_DISC3": "{input:disc3}",
+      "KG_DISC4": "{input:disc4}",
+      "RETCOMM_TOOLCHAIN_SKIP_UPDATE": "1",
+      "RECOMP_UI_KEYBOARD_PROFILES_DIR": "{data}/keyboard-profiles",
+      "PSX_VK_PIPELINE_CACHE_DIR": "{data}/cache/vulkan"
+    }
+  },
+  "saves": [
+    "{data}/saves",
+    "{data}/keyboard-profiles",
+    "{install}/KowloonsGate/settings.toml",
+    "{install}/KowloonsGate/input.ini",
+    "{install}/KowloonsGate/keybinds.ini"
+  ],
+  "config": [
+    {
+      "id": "main",
+      "format": "toml",
+      "file": [{ "path": "{install}/KowloonsGate/settings.toml" }],
+      "new": { "settings_format": "2" }
+    }
+  ],
+  "settings": [
+    {
+      "id": "own_launcher",
+      "label": "Kowloon's Gate's own window",
+      "help": "Its window has the English translation (with your own patch files), side fill for wide screens, controls and video options.",
+      "in": "args",
+      "choices": [
+        { "label": "Skip it", "args": [] },
+        { "label": "Show it first", "args": ["--launcher"] }
+      ]
+    },
+    {
+      "id": "fullscreen",
+      "label": "Fullscreen",
+      "help": "Alt+Enter switches while you play.",
+      "choices": [
+        { "label": "Off", "set": { "video/fullscreen": "0" } },
+        { "label": "On", "set": { "video/fullscreen": "1" } }
+      ],
+      "defaults": { "video/fullscreen": "0" }
+    },
+    {
+      "id": "volume",
+      "label": "Volume",
+      "slider": { "key": "audio/volume", "min": 0, "max": 100, "step": 5, "format": "%.0f" },
+      "defaults": { "audio/volume": "100" }
+    }
+  ],
+  "folders": {
+    "game": [{ "path": "{install}/KowloonsGate" }],
+    "saves": [{ "path": "{data}/saves" }],
+    "mods": [{ "path": "{install}/KowloonsGate/mods" }],
+    "logs": [{ "path": "{data}/logs" }]
+  },
+  "actions": [
+    { "id": "saves", "label": "Open Memory Cards Folder", "open": "saves" },
+    { "id": "mods", "label": "Open Mods Folder", "open": "mods" }
+  ],
+  "system": {
+    "windows": { "version": "10", "graphics": { "opengl": "3.3" } }
+  }
+}
