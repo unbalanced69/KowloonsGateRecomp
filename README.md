@@ -1,5 +1,7 @@
 # Kowloon's Gate — Recompiled
 
+<a href="https://recomplauncher.com/game/kowloonsgaterecomp"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
 A native PC build of *Kowloon's Gate - Kowloon Fuusuiden* (九龍風水傳;
 PlayStation, Japan, 1997, 4 discs, SLPS-00669 to SLPS-00672). The game's MIPS
 executable is statically recompiled to C by
@@ -34,7 +36,7 @@ movies and sound from the disc image at run time.
 ## Quick start: release kit (Windows 10/11 x64)
 
 The [Releases](https://github.com/unbalanced69/KowloonsGateRecomp/releases)
-page has a build kit, `KowloonsGate-<version>-windows-kit.zip`. Like this
+page has a build kit, `KowloonsGate-<version>-Windows-x64-kit.zip`. Like this
 repository it holds no game code (and no part of the English translation); it
 builds the game from your discs without Git or any manual setup.
 
@@ -52,6 +54,22 @@ shortcut keeps memory cards in `%APPDATA%\kowloons-gate-recomp\`. Running the
 build again replaces the game files and keeps your settings. The folder holds
 code compiled from your discs: it is for your own use, do not share it. For
 English, see [English translation](#english-translation-optional-mod).
+
+### RecompLauncher
+
+[RecompLauncher](https://recomplauncher.com/game/kowloonsgaterecomp) reads
+`recomplauncher.json` at the top of the kit. Its Easy Setup asks for the four
+`.cue` files, checks their serials, then runs the build as a windowless setup
+step (`Build Kowloon's Gate.bat -Prepare`). The build runs again after each new
+release; otherwise it finishes at once.
+
+- Play goes straight into the game. To use the English translation, side fill,
+  controls or video options, set **Kowloon's Gate's own window** to *Show it
+  first* on the game's page.
+- Memory cards are in the game's `recompdata\saves` folder, and the prepared
+  translation in `recompdata\cache`. To use cards from the shortcut version,
+  copy them from `%APPDATA%\kowloons-gate-recomp`.
+- Windows only, like the kit. The setup step has not been tried under Proton.
 
 ### Publishing a release (maintainers)
 
@@ -198,7 +216,8 @@ included here. You supply the patch, and nothing on your discs is changed.
 3. Press Play. The first launch prepares the translation in about half a
    minute. It writes about 155 MB to
    `%LOCALAPPDATA%\psxrecomp\imports\kowloons-gate-english`, and later
-   launches reuse it.
+   launches reuse it. Started from RecompLauncher, it goes in the game's
+   `recompdata\cache` folder instead.
 
 At launch the mod derives each disc's translated layout from your own disc and
 the `.xdelta`. It checks the result against the hashes in
