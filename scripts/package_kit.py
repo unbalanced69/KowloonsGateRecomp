@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package the Windows build kit: dist/KowloonsGate-<version>-windows-kit.zip.
+"""Package the Windows build kit: dist/KowloonsGate-<version>-Windows-x64-kit.zip.
 
 The kit is this repository and all of its submodules, tracked files only
 (git ls-files --recurse-submodules), plus the player-facing files from
@@ -97,12 +97,15 @@ def main():
     if bad:
         sys.exit("package_kit: refusing to ship:\n  " + "\n  ".join(bad))
 
+    if "recomplauncher.json" not in files:
+        sys.exit("package_kit: recomplauncher.json is not tracked; RecompLauncher reads it from the top of the kit")
+
     rev = {"KowloonsGateRecomp": git("rev-parse", "HEAD").strip()}
     for l in git("submodule", "status", "--recursive").splitlines():
         sha, path = l[1:].split()[:2]
         rev[path] = sha
 
-    name = f"{PRODUCT}-{version}-windows-kit"
+    name = f"{PRODUCT}-{version}-Windows-x64-kit"
     os.makedirs(a.out, exist_ok=True)
     out = os.path.join(a.out, name + ".zip")
     tmp = out + ".part"

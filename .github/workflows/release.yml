@@ -33,7 +33,7 @@ jobs:
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: KowloonsGate-${{ steps.pkg.outputs.version }}-windows-kit
+          name: KowloonsGate-${{ steps.pkg.outputs.version }}-Windows-x64-kit
           path: dist/*.zip
           if-no-files-found: error
 
